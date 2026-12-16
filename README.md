@@ -1,6 +1,6 @@
 # SFTP Backup Server — SSH File Transfer for Restic
 
-This directory contains a Docker Compose stack that runs an SFTP server on a
+This repository holds a Docker Compose stack that runs an SFTP server on a
 **separate machine** (backup server, NAS, or spare host) to serve as the
 `sftp:` backend for Restic encrypted backups.
 
@@ -17,9 +17,11 @@ server stores only ciphertext.
 
 ---
 
+> **About this repository.** A hardened baseline for an SFTP backup target for restic, usable on its own on any host with Docker or Podman. It is one of the samples of [TeamHardened 🡽](https://codefloe.com/TeamHardened/TeamHardened), which runs it as a rootless project in an account of its own, with firewall rules for that account and updates that roll back on failure; nothing here needs it. Versions are tagged (`v1.0.0`, …) and listed in [CHANGELOG.md](CHANGELOG.md).
+
 ## Prerequisites
 
-**Container runtime.** This stack is written for Docker Compose (`docker compose`) on a root Docker daemon. If this machine is provisioned by this playbook, it runs Compose projects rootless (on Podman by default, or Docker), so either first adapt the stack as [Writing Compose files for a rootless host](../../roles/projects/README.md#writing-compose-files-for-a-rootless-host) describes (ports below 1024, host networking and kernel tuning are what usually need changes), or give the machine `container_platform: docker_root` (in `host_vars/<host>.yml`) and run the stack yourself on the root daemon that mode installs, opening its ports with UFW route rules ([docker](../../roles/docker/README.md#published-ports)).
+**Container runtime.** This stack is written for Docker Compose (`docker compose`) on a root Docker daemon. If this machine is provisioned by TeamHardened, it runs Compose projects rootless (on Podman by default, or Docker), so either first adapt the stack as [Writing Compose files for a rootless host 🡽](https://codefloe.com/TeamHardened/TeamHardened/src/branch/master/roles/projects/README.md#writing-compose-files-for-a-rootless-host) describes (ports below 1024, host networking and kernel tuning are what usually need changes), or give the machine `container_platform: docker_root` (in `host_vars/<host>.yml`) and run the stack yourself on the root daemon that mode installs, opening its ports with UFW route rules ([docker 🡽](https://codefloe.com/TeamHardened/TeamHardened/src/branch/master/roles/docker/README.md#published-ports)).
 
 ### On the backup server
 
@@ -56,7 +58,7 @@ Keep the private key; copy the public key:
 cat ~/.ssh/id_ed25519_restic.pub
 ```
 
-**2. Copy this directory into a git repo the backup server can run.**
+**2. Clone this repository onto the backup server.**
 
 **3. Populate `authorized_keys`:**
 
@@ -114,7 +116,7 @@ ansible-playbook playbook.yml --tags backup --ask-vault-pass
 ## Directory structure
 
 ```
-samples/sftp-backup/
+sftp-backup/
 ├── docker-compose.yml        # atmoz/sftp stack
 └── authorized_keys.example   # Copy to authorized_keys, paste public key(s)
 ```
@@ -124,7 +126,7 @@ samples/sftp-backup/
 ## Security notes
 
 - Port 2222 is used instead of 22 to reduce automated scan and brute-force
-  noise. If this backup server is also managed by this playbook, add
+  noise. If this backup server is also managed by TeamHardened, add
   `{ port: 2222, proto: tcp, comment: "SFTP backup" }` to `firewall_public_ports`
   in the deployment's `settings.yml`.
 - The SFTP container runs as UID 1001 and `no-new-privileges:true`. The backup
